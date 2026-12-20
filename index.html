@@ -76,11 +76,24 @@ dialog small{font-size:19px}
 #forward{font-size:26px}
 #close{font-family:Georgia,serif;font-size:27px}
 @media(max-width:680px){nav{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,440px);padding:0 12px;column-gap:8px}nav button{font-size:clamp(24px,7vw,30px);padding:9px 8px}nav button:nth-child(odd):after{font-size:.55em}}
+
+#moreFilms{border-top:1px solid #ab7750;padding-top:24px;margin-top:24px}
+#moreFilms .film-caption{white-space:pre-line;font-family:Tanha,Tahoma,Arial,sans-serif;font-size:17px;line-height:1.9;text-align:right;margin:12px 0 18px}
+.film-preview{position:relative;width:100%;padding:0;background:#100615;overflow:hidden}
+.film-preview img{width:100%;aspect-ratio:910/512;object-fit:cover}
+.film-preview span{position:absolute;inset:auto 0 0;color:#fff5e4;background:#210d1acb;text-align:center;padding:9px;font-size:26px}
+.film-preview:disabled{cursor:wait}
 </style>
 <main><figure><img src="vuvali.png" alt="Vuvali — a golden crescent above a short-haired woman looking out at twilight"></figure>
 <p>I have always wanted to live a thousand different lives.<br>This is what I've managed to do with one.</p>
 <nav aria-label="Sections"></nav></main>
-<dialog><button id=close aria-label=Close>×</button><small id=num></small><article><h2 dir=auto></h2><video hidden controls controlslist="nodownload" playsinline preload="metadata" aria-label="A short film by Narges" style="-webkit-touch-callout:none;width:100%;background:black;aspect-ratio:910/512"></video><small id=status role=status></small><div id=page dir=auto></div><button id=forward>Next page →</button></article></dialog>
+<dialog><button id=close aria-label=Close>×</button><small id=num></small><article><h2 dir=auto></h2><video hidden controls controlslist="nodownload" playsinline preload="metadata" aria-label="A short film by Narges" style="-webkit-touch-callout:none;width:100%;background:black;aspect-ratio:910/512"></video><small id=status role=status></small><div id=page dir=auto></div><section id=moreFilms hidden aria-label="Second video project">
+<button id=loadFilm2 class="film-preview" aria-label="Play second film"><img src="film2-poster.jpg" alt="" loading="lazy"><span>▶ Play film</span></button>
+<video id=film2 hidden controls controlslist="nodownload" playsinline preload="none" aria-label="Second short film by Narges" style="-webkit-touch-callout:none;width:100%;background:black;aspect-ratio:910/512"></video>
+<small id=status2 role=status></small>
+<p lang=fa dir=rtl class=film-caption>کمی دورتر از واقعیت، کمی نزدیکتر به خودم🦋🪲
+آذر ۱۰۵</p>
+</section><button id=forward>Next page →</button></article></dialog>
 <script>
 const $=s=>document.querySelector(s),pages=[
 ['About me','I’m Narges. I spend my working days auditing accounts and my evenings trying to get a guitar riff right. Somewhere in between, I collect stories about witches, wild horses and people who find doors into other worlds.',82,27],
@@ -94,7 +107,39 @@ const $=s=>document.querySelector(s),pages=[
 let i=0;const get=j=>pages[j],dlg=$('dialog');function draw(){$('nav').replaceChildren();for(let j of [0,3,2,1,4,6,5,7]){let b=document.createElement('button');b.textContent=get(j)[0];b.onclick=()=>show(j);$('nav').append(b)}}
 const film=$('video')
 film.addEventListener('contextmenu',event=>event.preventDefault())
-dlg.addEventListener('close',()=>film.pause())
+const second=$('#film2'), secondSection=$('#moreFilms'), secondButton=$('#loadFilm2'), secondStatus=$('#status2')
+second.addEventListener('contextmenu',event=>event.preventDefault())
+film.addEventListener('play',()=>second.pause())
+second.addEventListener('play',()=>film.pause())
+dlg.addEventListener('close',()=>{film.pause();second.pause()})
+secondButton.addEventListener('click',async()=>{
+ if(secondButton.disabled)return
+ secondButton.disabled=true
+ secondStatus.textContent='Loading film…'
+ try{
+  let video
+  try{
+   const parts=await Promise.all(Array.from({length:5},async(_,k)=>{
+    const r=await fetch('media/film2/part0'+k)
+    if(!r.ok)throw Error('Film unavailable')
+    return r.arrayBuffer()
+   }))
+   video=new Blob(parts,{type:'video/mp4'})
+  }catch{
+   const r=await fetch('film2.mp4')
+   if(!r.ok)throw Error('Film unavailable')
+   video=await r.blob()
+  }
+  if(video.size!==13750344)throw Error('Incomplete film')
+  second.src=URL.createObjectURL(video)
+  second.hidden=false
+  secondButton.hidden=true
+  secondStatus.textContent=''
+  if(i===4&&dlg.open)second.play().catch(()=>{})
+ }catch{
+  secondStatus.textContent='Could not load the film. Tap to retry.'
+ }finally{secondButton.disabled=false}
+})
 let loading=false
 async function loadFilm(){
  if(loading||film.src)return
@@ -117,7 +162,7 @@ async function loadFilm(){
  film.onloadedmetadata=()=>label.textContent=''
  }finally{loading=false}
 }
-function show(j){film.pause();film.hidden=j!==4;i=j;$('#status').hidden=j!==4;if(j===4)loadFilm();$('#num').textContent='✧  0'+(i+1)+' / 08';$('h2').textContent=get(i)[0];const page=$('#page');page.textContent=get(i)[1];page.lang=/[\u0600-\u06ff]/.test(page.textContent)?'fa':'en';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function show(j){film.pause();second.pause();secondSection.hidden=j!==4;film.hidden=j!==4;i=j;$('#status').hidden=j!==4;if(j===4)loadFilm();$('#num').textContent='✧  0'+(i+1)+' / 08';$('h2').textContent=get(i)[0];const page=$('#page');page.textContent=get(i)[1];page.lang=/[\u0600-\u06ff]/.test(page.textContent)?'fa':'en';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 $('#close').onclick=()=>dlg.close();$('#forward').onclick=()=>show((i+1)%8)
 draw()
 </script></html>
