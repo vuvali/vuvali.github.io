@@ -1,13 +1,13 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vuvali</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#250b20;color:#f9e6cc;text-align:center;font:18px Georgia,serif}main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 0 28px}figure{margin:0;width:min(100%,62svh,600px);aspect-ratio:1024/944;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}img{width:100%;display:block}p{font:italic clamp(17px,2.7vh,26px)/1.5 Georgia,serif;margin:1em 12px 1.6em}nav{display:grid;grid-template-columns:repeat(4,auto);gap:10px 0}button{color:inherit;background:none;border:none;font:inherit;cursor:pointer;padding:9px}nav button{position:relative;font-size:clamp(16px,2.6vh,25px);padding:9px 2vw}nav button:not(:nth-child(4n)):after{content:'✦';position:absolute;right:0;transform:translateX(50%);color:#ebbf7c;font-size:.7em;top:30%}button:hover{color:#edbf79}footer{padding:20px;font-size:14px;color:#ceafbd}@media(max-width:530px){nav button{font-size:4vw;padding:9px 2.2vw}p{font-size:4.4vw}}
-dialog{width:min(92%,570px);background:#f5e5c7;color:#47252c;border:7px double #ab7750;padding:32px;text-align:left;box-shadow:0 20px 70px #100615}dialog:backdrop{background:#140918ca;backdrop-filter:blur(5px)}dialog:before{content:'';position:absolute;background:#c89f6666;top:9px;left:35%;width:30%;height:24px;transform:rotate(-5deg)}h2{font:italic 39px Georgia;margin:20px 0}#page{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;background:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#b37e542b 1.8em);min-height:170px}dialog button:hover{color:#aa5437}dialog small{color:#823f36}textarea,input{display:block;width:100%;padding:10px;font:17px Georgia;background:#fff7e3;border:1px solid tan;margin:12px 0}textarea{height:190px}#close{float:right;font-size:23px}#save{background:#552a39;color:white}p{font:14px/1.5 Arial} video:not([hidden])+#page{min-height:0;background:none;font-size:15px;margin:10px 0 18px}
+dialog{width:min(92%,570px);background:#f5e5c7;color:#47252c;border:7px double #ab7750;padding:32px;text-align:left;box-shadow:0 20px 70px #100615}dialog:backdrop{background:#140918ca;backdrop-filter:blur(5px)}dialog:before{content:'';position:absolute;background:#c89f6666;top:9px;left:35%;width:30%;height:24px;transform:rotate(-5deg)}h2{font:italic 39px Georgia;margin:20px 0}#page{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;background:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#b37e542b 1.8em);min-height:170px}dialog button:hover{color:#aa5437}dialog small{color:#823f36}textarea,input{display:block;width:100%;padding:10px;font:17px Georgia;background:#fff7e3;border:1px solid tan;margin:12px 0}textarea{height:190px}#close{float:right;font-size:23px}#save{background:#552a39;color:white}p{font:14px/1.5 Arial} video:not([hidden])~#page{min-height:0;background:none;font-size:15px;margin:10px 0 18px}
 @media(max-width:680px){nav{grid-template-columns:repeat(2,auto);column-gap:12px}nav button{font-size:clamp(16px,4.5vw,22px)}nav button:nth-child(even):after{display:none}dialog{padding:18px}h2{font-size:clamp(26px,7vw,36px)}}
 </style>
 <main><figure><img src="vuvali.png" alt="Vuvali — a golden crescent above a short-haired woman looking out at twilight"></figure>
 <p>I have always wanted to live a thousand different lives.<br>This is what I've managed to do with one.</p>
-<nav aria-label="Sections"></nav></main><footer><button id=exportBtn>Download drafts ↓</button></footer>
-<dialog><button id=close aria-label=Close>×</button><small id=num></small><article><h2 dir=auto></h2><video hidden controls playsinline preload="metadata" aria-label="A short film by Narges" style="width:100%;background:black;aspect-ratio:910/512" src="film.mp4#t=0.1"></video><div id=page dir=auto></div><button id=edit>✎ Edit draft</button><button id=forward>Next page →</button></article><form hidden><input dir=auto required aria-label="Page title" maxlength=50><textarea dir=auto aria-label="Page text"></textarea><p>Drafts stay in this browser. Download them and send the file in chat to update the site.</p><button id=save>Save draft</button><button type=button id=cancel>Cancel</button></form></dialog>
+<nav aria-label="Sections"></nav></main>
+<dialog><button id=close aria-label=Close>×</button><small id=num></small><article><h2 dir=auto></h2><video hidden controls playsinline preload="metadata" aria-label="A short film by Narges" style="width:100%;background:black;aspect-ratio:910/512"></video><small id=status role=status></small><div id=page dir=auto></div><button id=forward>Next page →</button></article></dialog>
 <script>
 const $=s=>document.querySelector(s),pages=[
 ['About me','I’m Narges. I spend my working days auditing accounts and my evenings trying to get a guitar riff right. Somewhere in between, I collect stories about witches, wild horses and people who find doors into other worlds.',82,27],
@@ -18,16 +18,32 @@ const $=s=>document.querySelector(s),pages=[
 ['Dreams','If I could borrow three lives, I’d spend one flying, one swimming beside whales and one running with wild horses through the forests of Gilan.',50,26],
 ['Atelier','On my desk — scraps of paper, Persian lettering and a video in pieces. I’m learning how to make a collage move, one tiny change at a time.',58,55],
 ['Currently','Learning electric guitar, singing soprano and making a paper-cut video.\n\nStill deciding what Vuvali will become.',87,78]]
-let drafts=JSON.parse(localStorage.vuvaliDrafts||'{}'),i=0
-const key=j=>j===4?'videoProjects':j
-const get=j=>drafts[key(j)]||pages[j],dlg=$('dialog')
-function draw(){$('nav').replaceChildren();for(let j of [0,3,2,1,4,6,5,7]){let b=document.createElement('button');b.textContent=get(j)[0];b.onclick=()=>show(j);$('nav').append(b)}}
+let i=0;const get=j=>pages[j],dlg=$('dialog');function draw(){$('nav').replaceChildren();for(let j of [0,3,2,1,4,6,5,7]){let b=document.createElement('button');b.textContent=get(j)[0];b.onclick=()=>show(j);$('nav').append(b)}}
 const film=$('video')
 dlg.addEventListener('close',()=>film.pause())
-function show(j){film.pause();film.hidden=j!==4;i=j;$('article').hidden=false;$('form').hidden=true;$('#num').textContent='✧  0'+(i+1)+' / 08'+(drafts[key(i)]?' · Local draft':'');$('h2').textContent=get(i)[0];$('#page').textContent=get(i)[1];if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-$('#close').onclick=()=>dlg.close();$('#forward').onclick=()=>show((i+1)%8);$('#cancel').onclick=()=>show(i)
-$('#edit').onclick=()=>{film.pause();$('form').hidden=false;$('article').hidden=true;$('input').value=get(i)[0];$('textarea').value=get(i)[1];$('textarea').focus()}
-$('form').onsubmit=e=>{e.preventDefault();drafts[key(i)]=[$('input').value.trim()||pages[i][0],$('textarea').value];localStorage.vuvaliDrafts=JSON.stringify(drafts);draw();show(i)}
-$('#exportBtn').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pages.map((p,j)=>get(j).slice(0,2)),null,2)],{type:'application/json'}));a.download='Vuvali.json';a.click()}
+let loading=false
+async function loadFilm(){
+ if(loading||film.src)return
+ loading=true
+ const label=$('#status')
+ label.textContent='Loading film…'
+ try{
+ const parts=await Promise.all(Array.from({length:6},async(_,k)=>{
+ const r=await fetch('media/part0'+k)
+ if(!r.ok)throw Error()
+ return r.arrayBuffer()
+ }))
+ const video=new Blob(parts,{type:'video/mp4'})
+ if(video.size!==14220188)throw Error()
+ film.src=URL.createObjectURL(video)
+ label.textContent=''
+ }catch{
+ film.src='film.mp4'
+ film.onerror=()=>{label.textContent='Could not load the film. Refresh to retry.'}
+ film.onloadedmetadata=()=>label.textContent=''
+ }finally{loading=false}
+}
+function show(j){film.pause();film.hidden=j!==4;i=j;$('#status').hidden=j!==4;if(j===4)loadFilm();$('#num').textContent='✧  0'+(i+1)+' / 08';$('h2').textContent=get(i)[0];$('#page').textContent=get(i)[1];if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+$('#close').onclick=()=>dlg.close();$('#forward').onclick=()=>show((i+1)%8)
 draw()
 </script></html>
