@@ -83,6 +83,12 @@ dialog small{font-size:19px}
 .film-preview img{width:100%;aspect-ratio:910/512;object-fit:cover}
 .film-preview span{position:absolute;inset:auto 0 0;color:#fff5e4;background:#210d1acb;text-align:center;padding:9px;font-size:26px}
 .film-preview:disabled{cursor:wait}
+
+nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:auto;max-width:100%;gap:4px 0}
+nav button{white-space:nowrap}
+nav button:not(:last-child):after{display:block}
+nav button:last-child:after{display:none}
+@media(max-width:680px){nav{padding:0 8px}nav button{padding:9px 10px;font-size:clamp(24px,6.3vw,29px)}}
 </style>
 <main><figure><img src="vuvali.png" alt="Vuvali — a golden crescent above a short-haired woman looking out at twilight"></figure>
 <p>I have always wanted to live a thousand different lives.<br>This is what I've managed to do with one.</p>
@@ -104,7 +110,7 @@ const $=s=>document.querySelector(s),pages=[
 ['Dreams','If I could borrow three lives, I’d spend one flying, one swimming beside whales and one running with wild horses through the forests of Gilan.',50,26],
 ['Atelier','On my desk — scraps of paper, Persian lettering and a video in pieces. I’m learning how to make a collage move, one tiny change at a time.',58,55],
 ['Currently','Learning electric guitar, singing soprano and making a paper-cut video.\n\nStill deciding what Vuvali will become.',87,78]]
-let i=0;const get=j=>pages[j],dlg=$('dialog');function draw(){$('nav').replaceChildren();for(let j of [0,3,2,1,4,6,5,7]){let b=document.createElement('button');b.textContent=get(j)[0];b.onclick=()=>show(j);$('nav').append(b)}}
+const activeSections=[0,4,7];let i=activeSections[0];const get=j=>pages[j],dlg=$('dialog');function draw(){$('nav').replaceChildren();for(let j of activeSections){let b=document.createElement('button');b.textContent=get(j)[0];b.onclick=()=>show(j);$('nav').append(b)}}
 const film=$('video')
 film.addEventListener('contextmenu',event=>event.preventDefault())
 const second=$('#film2'), secondSection=$('#moreFilms'), secondButton=$('#loadFilm2'), secondStatus=$('#status2')
@@ -162,7 +168,7 @@ async function loadFilm(){
  film.onloadedmetadata=()=>label.textContent=''
  }finally{loading=false}
 }
-function show(j){film.pause();second.pause();secondSection.hidden=j!==4;film.hidden=j!==4;i=j;$('#status').hidden=j!==4;if(j===4)loadFilm();$('#num').textContent='✧  0'+(i+1)+' / 08';$('h2').textContent=get(i)[0];const page=$('#page');page.textContent=get(i)[1];page.lang=/[\u0600-\u06ff]/.test(page.textContent)?'fa':'en';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-$('#close').onclick=()=>dlg.close();$('#forward').onclick=()=>show((i+1)%8)
+function show(j){film.pause();second.pause();secondSection.hidden=j!==4;film.hidden=j!==4;i=j;$('#status').hidden=j!==4;if(j===4)loadFilm();$('#num').textContent='✧  0'+(activeSections.indexOf(i)+1)+' / 03';$('h2').textContent=get(i)[0];const page=$('#page');page.textContent=get(i)[1];page.lang=/[\u0600-\u06ff]/.test(page.textContent)?'fa':'en';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+$('#close').onclick=()=>dlg.close();$('#forward').onclick=()=>show(activeSections[(activeSections.indexOf(i)+1)%activeSections.length])
 draw()
 </script></html>
